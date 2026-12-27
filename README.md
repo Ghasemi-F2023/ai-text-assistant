@@ -28,36 +28,51 @@ Model weights are not stored in this repository due to their large size and GitH
 
 ```text
 bge-m3-model/
+```
 
+**Download using Git LFS:**
 
-Download using Git LFS:
+```bash
 git lfs install
 git clone https://huggingface.co/BAAI/bge-m3 bge-m3-model
+```
 
-Or download using Hugging Face CLI:
+**Or download using Hugging Face CLI:**
+
+```bash
 pip install -U "huggingface_hub[cli]"
 huggingface-cli download BAAI/bge-m3 --local-dir bge-m3-model
+```
 
-Note: If you use git clone, remove the hidden .git folder inside bge-m3-model/ to avoid conflicts with the main project repository.
+> **Note:** If you use `git clone`, remove the hidden `.git` folder inside `bge-m3-model/` to avoid conflicts with the main project repository.
 
-2. Large Language Model (LLM): Qwen2-7B-Instruct GGUF (Q5_K_M)
-Model: Qwen2-7B-Instruct-GGUF
+---
 
-Quantization: Q5_K_M
+### 2. Large Language Model (LLM): Qwen2-7B-Instruct GGUF (Q5_K_M)
 
-Official Hugging Face: https://huggingface.co/Qwen/Qwen2-7B-Instruct-GGUF
+- **Model:** `Qwen2-7B-Instruct-GGUF`
+- **Quantization:** `Q5_K_M`
+- **Official Hugging Face:** https://huggingface.co/Qwen/Qwen2-7B-Instruct-GGUF
+- **Alternative mirror:** https://huggingface.co/bartowski/Qwen2-7B-Instruct-GGUF
+- **Expected local path:**
 
-Alternative mirror: https://huggingface.co/bartowski/Qwen2-7B-Instruct-GGUF
-
-Expected local path:
+```text
 models/qwen2-7b-instruct-q5_k_m.gguf
+```
 
-Download using Hugging Face CLI:
+**Download using Hugging Face CLI:**
+
+```bash
 huggingface-cli download Qwen/Qwen2-7B-Instruct-GGUF qwen2-7b-instruct-q5_k_m.gguf --local-dir models
+```
 
-Alternatively, download qwen2-7b-instruct-q5_k_m.gguf manually from Hugging Face and place it in the models/ directory
+Alternatively, download `qwen2-7b-instruct-q5_k_m.gguf` manually from Hugging Face and place it in the `models/` directory.
 
-Expected Project Structure
+---
+
+## Expected Project Structure
+
+```text
 rag-system/
 ├── bge-m3-model/
 │   ├── config.json
@@ -77,16 +92,24 @@ rag-system/
 ├── .env.example
 ├── Dockerfile
 └── docker-compose.yml
+```
 
-Note: Large model weights (bge-m3-model/, models/*.gguf), vector databases (qdrant_db/), uploads, logs, and local .db files are excluded from Git via .gitignore.
+> **Note:** Large model weights (`bge-m3-model/`, `models/*.gguf`), vector databases (`qdrant_db/`), uploads, logs, and local `.db` files are excluded from Git via `.gitignore`.
 
-Installation
-1. Clone the repository
+---
 
+## Installation
+
+### 1. Clone the repository
+
+```bash
 git clone https://github.com/Ghasemi-F2023/ai-text-assistant.git
 cd ai-text-assistant
+```
 
-2. Create and activate a virtual environment
+### 2. Create and activate a virtual environment
+
+```bash
 python -m venv .venv
 
 # Windows:
@@ -94,15 +117,23 @@ python -m venv .venv
 
 # Linux / macOS:
 source .venv/bin/activate
+```
 
-3. Install dependencies
+### 3. Install dependencies
+
+```bash
 pip install -r requirements.txt
+```
 
-4. Configure environment variables
-Copy .env.example to .env and update the values as needed:
+### 4. Configure environment variables
 
+Copy `.env.example` to `.env` and update the values as needed:
+
+```bash
 # Windows:
 copy .env.example .env
+```
 
-5. Download models
-Follow the Required Local Models section and place bge-m3 and qwen2-7b-instruct-q5_k_m.gguf in their expected paths.
+### 5. Download models
+
+Follow the [Required Local Models](#required-local-models) section and place `bge-m3` and `qwen2-7b-instruct-q5_k_m.gguf` in their expected paths.
