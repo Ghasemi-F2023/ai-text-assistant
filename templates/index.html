@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>سیستم مدیریت اسناد آتشنشانی کاشان</title>
+    <!-- فونت وزیر -->
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazir-font@v30.1.0/dist/font-face.css" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* -------------------- تنظیمات پایه -------------------- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Vazir', 'Segoe UI', Tahoma, system-ui, sans-serif;
+            background: #e2e8f0; 
+            height: 100vh;
+            overflow: hidden;
+            padding: 8px; 
+            font-size: 16px; 
+            line-height: 1.5;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid #cbd5e1;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* -------------------- HEADER -------------------- */
+        .header-fire {
+            background: linear-gradient(135deg, #b91c1c, #dc2626);
+            color: white;
+            padding: 8px 20px;
+            flex-shrink: 0;
+        }
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .logo h1 {
+            font-size: 1.3rem;
+            margin: 0;
+            font-weight: 600;
+        }
+        .server-status {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255,255,255,0.12);
+            padding: 4px 10px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+        }
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background: #4ade80;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .subtitle {
+            font-size: 0.7rem;
+            margin-top: 2px;
+            opacity: 0.85;
+        }
+        /* دکمه تمام صفحه */
+        .btn-fullscreen {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.5);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 0.7rem;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-fullscreen:hover {
+            background: rgba(255,255,255,0.4);
+        }
+
+        /* -------------------- GRID اصلی (فاصله ها بازتر شدند) -------------------- */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 280px; 
+            gap: 16px; /* فاصله بیشتر بین ستون اصلی و سایدبار */
+            padding: 16px;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* ستون اصلی: همه بخش ها به صورت عمودی و با فاصله 16px */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 16px; /* فاصله بیشتر برای باز شدن فشردگی */
+            overflow-y: auto;
+            min-height: 0;
+        }
+
+        /* سایدبار */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 16px; /* فاصله بیشتر بین کارت های سایدبار */
+            overflow-y: auto;
+            min-height: 0;
+        }
+
+        /* -------------------- تنظیمات گرید دو ستونه برای آمارها -------------------- */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr; 
+            gap: 16px; /* فاصله بیشتر بین کارت های آماری */
+        }
+
+        /* -------------------- رنگ بندی کارت ها -------------------- */
+        .upload-section {
+            background-color: #ffe4e6;
+            border: 2px solid #fda4af;
+            border-radius: 16px;
+            padding: 16px;
+        }
+        .dashboard-grid .dashboard-card:nth-child(1) { background-color: #dbeafe; border: 2px solid #93c5fd; }
+        .dashboard-grid .dashboard-card:nth-child(2) { background-color: #ede9fe; border: 2px solid #c4b5fd; }
+        .dashboard-grid .dashboard-card:nth-child(3) { background-color: #dcfce7; border: 2px solid #86efac; }
+        .dashboard-grid .dashboard-card:nth-child(4) { background-color: #fef9c3; border: 2px solid #fde047; }
+
+        /* بخش فایل ها: این بخش حالا فضای خالی زیر آپلود را پر می کند */
+        .files-section {
+            background-color: #f1f5f9;
+            border: 2px solid #cbd5e1;
+            border-radius: 16px;
+            padding: 16px;
+            flex: 1; /* کل فضای خالی باقی مانده را می گیرد */
+            min-height: 200px; /* حداقل ارتفاع برای دیده شدن */
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* لیست فایل ها هم کل فضای خالی بخش فایل ها را پر می کند */
+        .files-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sidebar-card {
+            background-color: #f4f4f5;
+            border: 2px solid #e4e4e7;
+            border-radius: 16px;
+            padding: 16px;
+        }
+        .sidebar-card.alert-card { background-color: #fee2e2; border: 2px solid #fca5a5; }
+        .sidebar-card:nth-child(6) { background-color: #ffedd5; border: 2px solid #fdba74; }
+        .sidebar-card:nth-child(7) { background-color: #fee2e2; border: 2px solid #fca5a5; }
+
+        /* آخرین کارت سایدبار فضای خالی انتهای سایدبار را پر می کند */
+        .sidebar-card:last-child {
+            flex: 1;
+            min-height: 100px;
+        }
+
+        /* -------------------- فونت ها -------------------- */
+        .dashboard-card, .upload-section, .sidebar-card {
+            color: #0f172a;
+            border-radius: 16px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .dashboard-card h3, .sidebar-card h3, .files-section h2, .upload-section h2 {
+            color: #0f172a;
+            font-weight: 700;
+            font-size: 1.05rem; 
+            margin-bottom: 8px;
+        }
+
+        .metric-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.95rem; 
+            font-weight: 500;
+            border-bottom: 1px dashed rgba(0,0,0,0.1);
+            padding-bottom: 4px;
+            margin-bottom: 4px;
+        }
+
+        .metric-item strong, .dashboard-card strong {
+            font-size: 1.4rem; 
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.2;
+        }
+
+        .progress-bar {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 20px;
+            height: 6px;
+            width: 60px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            background: #dc2626;
+            height: 100%;
+            width: 0%;
+        }
+
+        /* -------------------- سایر بخش ها -------------------- */
+        .upload-area {
+            border: 2px dashed #64748b; 
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+            background: #ffffff;
+            margin-bottom: 10px;
+        }
+        .upload-area:hover {
+            border-color: #dc2626;
+            background: #fff1f2;
+        }
+        .upload-icon i {
+            font-size: 1.8rem;
+            color: #dc2626;
+        }
+        .supported-formats {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 4px;
+            flex-wrap: wrap;
+        }
+        .format-badge {
+            background: #ffffff;
+            color: #334155;
+            padding: 2px 8px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            border: 1px solid #cbd5e1;
+        }
+        .selected-files-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            color: #1e293b;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .btn {
+            padding: 4px 10px;
+            border-radius: 40px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.8rem;
+            transition: 0.1s;
+        }
+        .btn-primary {
+            background: #dc2626;
+            color: white;
+            border: 1px solid #b91c1c;
+        }
+        .btn-primary:disabled {
+            background: #e2e8f0;
+            border-color: #cbd5e1;
+            cursor: not-allowed;
+            color: #64748b;
+        }
+        .btn-secondary {
+            background: #ffffff;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+        }
+
+        .file-item {
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 8px 10px;
+            transition: 0.1s;
+            background: #ffffff;
+            font-size: 0.85rem;
+        }
+        .file-item:hover {
+            background: #f8fafc;
+            border-color: #94a3b8;
+        }
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #0f172a;
+            font-weight: 500;
+        }
+        .file-actions {
+            display: flex;
+            gap: 4px;
+            margin-top: 4px;
+        }
+        .file-action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.8rem;
+            color: #475569;
+            padding: 2px;
+        }
+        .empty-message {
+            text-align: center;
+            padding: 16px;
+            color: #475569;
+            font-size: 0.85rem;
+        }
+
+        .storage-info {
+            font-size: 0.8rem;
+            margin: 4px 0;
+            color: #334155;
+            font-weight: 500;
+        }
+        .search-box {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .search-box input {
+            flex: 1;
+            padding: 4px 8px;
+            border-radius: 40px;
+            border: 1px solid #94a3b8;
+            background: #ffffff;
+            color: #1e293b;
+            font-size: 0.8rem;
+        }
+        .search-box input::placeholder {
+            color: #64748b;
+        }
+        .advanced-filters {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .filter-group {
+            color: #1e293b;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+        .filter-group select {
+            width: 100%;
+            padding: 4px;
+            border-radius: 10px;
+            border: 1px solid #94a3b8;
+            background: #ffffff;
+            color: #1e293b;
+            font-size: 0.8rem;
+        }
+        .alert-list {
+            list-style: none;
+            padding: 0;
+            color: #1e293b;
+            font-size: 0.8rem;
+        }
+        .alert-list li {
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+        .alert-filter-btn {
+            background: none !important;
+            border: none !important;
+            padding: 0 !important;
+            font-weight: bold !important;
+        }
+
+        .footer-light {
+            background: #f1f5f9;
+            padding: 6px 20px;
+            text-align: center;
+            border-top: 1px solid #cbd5e1;
+            font-size: 0.7rem;
+            flex-shrink: 0;
+            color: #334155;
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 10px;
+        }
+
+        @media (max-width: 800px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            body {
+                padding: 6px;
+                font-size: 15px;
+            }
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- ========== HEADER ========== -->
+    <header class="header-fire">
+        <div class="header-content">
+            <div class="logo">
+                <img src="/static/images/fire-logo.png" alt="لوگوی آتشنشانی" style="height:40px;" 
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                <i class="fas fa-fire-extinguisher" style="font-size:30px; color:white; display:none;"></i>
+                <h1>سیستم مدیریت اسناد آتشنشانی کاشان</h1>
+            </div>
+            <div class="server-status">
+                <span class="status-dot active"></span>
+                <span>سرور: <strong>فعال</strong></span>
+                <span class="separator">|</span>
+                <span id="current-time"></span>
+            </div>
+            <button id="fullscreen-btn" class="btn-fullscreen">
+                <i class="fas fa-expand"></i> تمام صفحه
+            </button>
+        </div>
+        <p class="subtitle">پردازش هوشمند اسناد ایمنی و آتشنشانی - نسخه ۲.۰</p>
+    </header>
+
+    <!-- ========== GRID اصلی ========== -->
+    <div class="main-grid">
+        <!-- ستون اصلی (چپ) -->
+        <div class="main-content">
+            <!-- بخش آپلود -->
+            <div class="upload-section">
+                <h2 style="font-size:1.2rem; color: #0f172a;"><i class="fas fa-cloud-upload-alt"></i> آپلود سریع سند</h2>
+                <div class="upload-area" id="upload-area">
+                    <div class="upload-icon"><i class="fas fa-file-upload"></i></div>
+                    <p style="font-size:0.9rem; color: #334155;">فایل را اینجا رها کنید یا کلیک کنید</p>
+                    <input type="file" id="file-input" style="display:none;" multiple>
+                    <div class="supported-formats">
+                        <span class="format-badge">PDF</span>
+                        <span class="format-badge">Word</span>
+                        <span class="format-badge">TXT</span>
+                        <span class="format-badge">JSON</span>
+                    </div>
+                </div>
+                <div class="selected-files-info">
+                    <span id="selected-count">۰</span> فایل انتخاب شده
+                    <button id="process-selected-btn" class="btn btn-primary" disabled>پردازش</button>
+                    <button id="clear-selected-btn" class="btn btn-secondary" disabled>پاک کردن</button>
+                </div>
+            </div>
+
+            <!-- داشبورد آمار (دوتا دوتا) -->
+            <div class="dashboard-grid">
+                <!-- وضعیت اسناد -->
+                <div class="dashboard-card">
+                    <h3><i class="fas fa-file-signature"></i> وضعیت اسناد</h3>
+                    <div class="metric-list">
+                        <div class="metric-item"><span>کل اسناد</span> <strong id="stats-total-files">۰</strong></div>
+                        <div class="metric-item"><span>پردازش شده</span> <strong id="stats-processed-files">۰</strong></div>
+                        <div class="metric-item"><span>در صف</span> <strong id="stats-pending-files">۰</strong></div>
+                        <div class="metric-item"><span>ناموفق</span> <strong id="stats-failed-files">۰</strong></div>
+                    </div>
+                </div>
+                <!-- کیفیت پیش‌پردازش -->
+                <div class="dashboard-card">
+                    <h3><i class="fas fa-tachometer-alt"></i> کیفیت پیش‌پردازش</h3>
+                    <div class="metric-item">
+                        <span>نمره کیفیت</span>
+                        <div class="progress-bar"><div id="stats-quality-progress" class="progress-fill"></div></div>
+                        <strong id="stats-quality-score">۰٪</strong>
+                    </div>
+                    <div class="metric-item"><span>زبان فارسی</span> <strong id="stats-lang-fa">۰٪</strong></div>
+                    <div class="metric-item"><span>زبان ترکیبی</span> <strong id="stats-lang-mixed">۰٪</strong></div>
+                    <div class="metric-item"><span>انگلیسی</span> <strong id="stats-lang-en">۰٪</strong></div>
+                </div>
+                <!-- طبقه‌بندی سند (7 دامنه) -->
+                <div class="dashboard-card">
+                    <h3><i class="fas fa-tags"></i> طبقه‌بندی سند</h3>
+                    <div class="metric-list">
+                        <div class="metric-item"><span>عمومی</span> <strong id="stat-doc-public">۰</strong></div>
+                        <div class="metric-item"><span>آموزشی پایه</span> <strong id="stat-doc-basic_training">۰</strong></div>
+                        <div class="metric-item"><span>عملیاتی</span> <strong id="stat-doc-operational">۰</strong></div>
+                        <div class="metric-item"><span>استانداردها</span> <strong id="stat-doc-standards">۰</strong></div>
+                        <div class="metric-item"><span>پژوهشی</span> <strong id="stat-doc-research">۰</strong></div>
+                        <div class="metric-item"><span>محرمانه</span> <strong id="stat-doc-restricted">۰</strong></div>
+                        <div class="metric-item"><span>اداری</span> <strong id="stat-doc-administrative">۰</strong></div>
+                    </div>
+                </div>
+                <!-- چانک‌ها -->
+                <div class="dashboard-card">
+                    <h3><i class="fas fa-cubes"></i> چانک‌ها</h3>
+                    <div class="metric-item"><span>تعداد کل</span> <strong id="stats-chunks-total">۰</strong></div>
+                    <div class="metric-item"><span>میانگین طول</span> <strong id="stats-chunks-avg">۰</strong> توکن</div>
+                    <div class="metric-item"><span>چانک مشکل‌دار</span> <strong id="stats-chunks-issues">۰</strong></div>
+                </div>
+            </div>
+
+            <!-- لیست فایل‌ها (فضای خالی زیر آپلود را پر می‌کند) -->
+            <div class="files-section">
+                <div class="section-header" style="margin-bottom: 10px;">
+                    <h2><i class="fas fa-list"></i> فایل‌های آپلود شده</h2>
+                    <div class="section-actions">
+                        <button id="select-all-btn" class="btn btn-sm btn-secondary" style="font-size:0.75rem;">انتخاب همه</button>
+                        <button id="deselect-all-btn" class="btn btn-sm btn-secondary" style="font-size:0.75rem;">لغو انتخاب</button>
+                        <button id="refresh-files-btn" class="btn btn-sm btn-secondary" style="font-size:0.75rem;"><i class="fas fa-sync-alt"></i></button>
+                    </div>
+                </div>
+                <div id="files-list" class="files-list"></div>
+                <div id="no-files-message" class="empty-message" style="display:block;">
+                    <i class="fas fa-folder-open"></i>
+                    <p>هیچ فایلی آپلود نشده است</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== سایدبار ========== -->
+        <aside class="sidebar">
+            <!-- فضای فایل‌های خام -->
+            <div class="sidebar-card">
+                <h3><i class="fas fa-database"></i> فضای فایل‌های خام</h3>
+                <div class="storage-info">
+                    <span id="storage-raw-used">۰</span> مگابایت از <span id="storage-raw-total">۱۰</span> گیگابایت
+                </div>
+                <div class="progress-bar"><div id="storage-raw-progress" class="progress-fill" style="background:#4A90E2;"></div></div>
+                <div class="storage-detail"><span id="storage-raw-percent">۰</span>٪ استفاده شده</div>
+            </div>
+            <!-- فضای نتایج پردازش -->
+            <div class="sidebar-card">
+                <h3><i class="fas fa-cubes"></i> فضای نتایج پردازش</h3>
+                <div class="storage-info">
+                    <span id="storage-processed-used">۰</span> مگابایت از <span id="storage-processed-total">۵</span> گیگابایت
+                </div>
+                <div class="progress-bar"><div id="storage-processed-progress" class="progress-fill" style="background:#6FB98F;"></div></div>
+                <div class="storage-detail"><span id="storage-processed-percent">۰</span>٪ استفاده شده</div>
+            </div>
+            <!-- وضعیت امنیت -->
+            <div class="sidebar-card">
+                <h3><i class="fas fa-shield-alt"></i> وضعیت امنیت</h3>
+                <div class="security-status"><span class="status-badge status-success" style="color: #0f172a;">سالم ✅</span></div>
+            </div>
+            <!-- جستجوی پیشرفته -->
+            <div class="sidebar-card">
+                <h3><i class="fas fa-search"></i> جستجوی پیشرفته</h3>
+                <div class="search-box">
+                    <input type="text" id="quick-search" placeholder="عبارت جستجو...">
+                    <button id="search-btn" class="btn btn-primary"><i class="fas fa-search"></i></button>
+                </div>
+                <div class="advanced-filters">
+                    <div class="filter-group">
+                        <label>نوع سند:</label>
+                        <select id="doc-type-filter">
+                            <option value="all">همه</option>
+                            <option value="public">عمومی</option>
+                            <option value="basic_training">آموزشی پایه</option>
+                            <option value="operational">عملیاتی</option>
+                            <option value="standards">استاندارد و مقررات</option>
+                            <option value="research">پژوهشی</option>
+                            <option value="restricted">محرمانه</option>
+                            <option value="administrative">اداری</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>اولویت:</label>
+                        <select id="priority-filter">
+                            <option value="all">همه</option>
+                            <option value="critical">بحرانی</option>
+                            <option value="high">مهم</option>
+                            <option value="medium">متوسط</option>
+                            <option value="low">عادی</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>تاریخ:</label>
+                        <select id="date-filter">
+                            <option value="all">همه زمان‌ها</option>
+                            <option value="today">امروز</option>
+                            <option value="week">این هفته</option>
+                            <option value="month">این ماه</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <!-- هشدارها -->
+            <div class="sidebar-card alert-card">
+                <h3><i class="fas fa-exclamation-triangle"></i> هشدارها</h3>
+                <ul class="alert-list">
+                    <li>⚠️ <button id="stats-alert-no-metadata" class="alert-filter-btn" data-filter-type="critical_no_metadata" style="color:#d9534f; cursor:pointer; font-weight:bold; padding:0;">۰</button> <span>سند با اولویت بالا که دسته‌بندی نشده است</span></li>
+                    <li>⚠️ <button id="stats-alert-outdated-sops" class="alert-filter-btn" data-filter-type="outdated_sop" style="color:#f0ad4e; cursor:pointer; font-weight:bold; padding:0;">۰</button> <span>دستورالعمل عملیاتی قدیمی نیاز به بازبینی دارد</span></li>
+                    <li>⚠️ <button id="stats-alert-no-chunking" class="alert-filter-btn" data-filter-type="pending_files" style="color:#5bc0de; cursor:pointer; font-weight:bold; padding:0;">۰</button> <span>فایل آپلود شده در انتظار پردازش</span></li>
+                </ul>
+            </div>
+            <!-- خطاهای Pipeline -->
+            <div class="sidebar-card">
+                <h3><i class="fas fa-bug"></i> خطاهای Pipeline</h3>
+                <div class="metric-item"><span>Preprocessor</span> <strong id="stats-error-preprocessor">۰</strong></div>
+                <div class="metric-item"><span>Classifier</span> <strong id="stats-error-classifier">۰</strong></div>
+                <div class="metric-item"><span>Chunker</span> <strong id="stats-error-chunker">۰</strong></div>
+                <div class="metric-item"><span>Enhancement</span> <strong id="stats-error-enhancement">۰</strong></div>
+            </div>
+            <!-- ریسک و امنیت -->
+            <div class="sidebar-card">
+                <h3><i class="fas fa-shield-alt"></i> ریسک و امنیت</h3>
+                <div class="metric-item"><span>اسناد حساس</span> <strong id="stats-risk-sensitive">۰</strong></div>
+                <div class="metric-item"><span>چانک نیازمند بازبینی</span> <strong id="stats-risk-review">۰</strong></div>
+                <div class="metric-item"><span>فقدان citation</span> <strong id="stats-risk-citation">۰</strong></div>
+            </div>
+            <!-- آخرین تغییرات (فضای خالی سایدبار را پر می‌کند) -->
+            <div class="sidebar-card">
+                <h3><i class="fas fa-history"></i> آخرین تغییرات</h3>
+                <div class="metric-item"><span>آخرین بروزرسانی</span> <strong id="stats-last-update">—</strong></div>
+                <div class="metric-item"><span>مسئول تغییر</span> <strong id="stats-last-user">سیستم</strong></div>
+                <div class="metric-item"><span>نسخه جاری SOP</span> <strong id="stats-sop-version">v2.3.1</strong></div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- ========== فوتر ========== -->
+    <footer class="footer-light">
+        <div class="footer-content">
+            <span class="system-name">سامانه مدیریت اسناد آتشنشانی کاشان</span>
+            <span class="separator">|</span>
+            <span class="version">نسخه ۲.۰</span>
+            <span class="separator">|</span>
+            <span class="copyright">تمامی حقوق محفوظ است | ۱۴۰۴</span>
+        </div>
+    </footer>
+</div>
+
+<!-- ========== مودال‌ها (بدون تغییر) ========== -->
+<div id="processing-modal" class="modal" style="display:none;">...</div>
+<div id="report-modal" class="modal" style="display:none;">...</div>
+<div id="rag-search-modal" class="modal" style="display:none;">...</div>
+
+<script src="/static/js/app.js"></script>
+<script>
+    // دکمه تمام صفحه
+    const fullscreenBtn = document.getElementById('fullscreen-btn');
+    if (fullscreenBtn) {
+        fullscreenBtn.addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => console.warn(err));
+            } else {
+                document.exitFullscreen();
+            }
+        });
+    }
+</script>
+</body>
+</html>

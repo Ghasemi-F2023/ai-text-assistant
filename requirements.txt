@@ -1,0 +1,39 @@
+# Core dependencies
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+aiofiles>=23.2.0
+numpy>=1.24.0
+pydantic>=2.5.0
+python-multipart>=0.0.6
+
+# Vector database and embeddings
+qdrant-client>=1.9.0
+FlagEmbedding>=1.2.0          # For BGEM3FlagModel and FlagReranker
+sentence-transformers>=2.2.0
+faiss-cpu>=1.7.0              # For vector index (fallback)
+
+# Document processing
+pypdf>=4.0.0                  # PDF extraction
+pdfplumber>=0.10.0            # PDF table extraction
+python-docx>=1.1.0            # DOCX files
+hazm>=0.9.0                   # Persian NLP (normalization, tokenization)
+PyYAML>=6.0                   # Configuration files
+pandas>=2.0.0                 # Table handling
+lxml>=4.9.0                   # XML/HTML parsing for tables
+tiktoken>=0.5.0               # Token counting
+tabulate>=0.9.0               # DataFrame to markdown
+
+# OCR (optional but recommended for scanned PDFs)
+pytesseract>=0.3.10
+pdf2image>=1.16.0
+Pillow>=10.0.0
+
+# PyMuPDF (optional but recommended for Persian PDFs)
+PyMuPDF>=1.23.0
+
+# Machine learning framework (required for some embedding models)
+torch>=2.0.0                   # Can be replaced with torch-cpu if no GPU
+
+# Development / testing (optional)
+pytest>=7.0.0
+black>=23.0.0

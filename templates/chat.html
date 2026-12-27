@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>مشاور هوشمند آتش‌نشانی کاشان</title>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, 'Vazir', sans-serif;
+            background: #f0ece6;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            font-size: 18px;
+        }
+
+        .chat-container {
+            max-width: 1100px;
+            width: 100%;
+            height: 92vh;
+            background: #fefcf8;
+            border-radius: 32px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12), 0 8px 24px rgba(0, 0, 0, 0.06);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* ===== هدر ===== */
+        .chat-header {
+            background: linear-gradient(135deg, #b71c1c, #d84315);
+            color: #fff;
+            padding: 22px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            border-bottom: 3px solid #f0c8b8;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .header-left i {
+            font-size: 2.4rem;
+        }
+        .header-left h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+        }
+        .header-left p {
+            font-size: 1.05rem;
+            color: #f0c8b8;
+            margin-top: 4px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;   
+        }
+
+        /* ===== دو نشانگر نقش (شهروند و کارشناس) ===== */
+        .role-indicators {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .role-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-size: 1.05rem;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(4px);
+            transition: all 0.25s;
+        }
+        .role-item i {
+            font-size: 1.3rem;
+        }
+        .role-item.inactive {
+            opacity: 0.4;
+            background: rgba(255,255,255,0.04);
+            border-color: transparent;
+        }
+        .role-item.citizen.active {
+            background: rgba(255,255,255,0.2);
+            border-color: #f0c8b8;
+            color: #fefcf8;
+        }
+        .role-item.citizen.active i {
+            color: #fcd34d;
+        }
+        .role-item.expert.active {
+            background: rgba(255,215,0,0.2);
+            border-color: #fbbf24;
+            color: #fefcf8;
+        }
+        .role-item.expert.active i {
+            color: #fbbf24;
+        }
+        .role-item.citizen i { color: #b0b0b0; }
+        .role-item.expert i { color: #b0b0b0; }
+        .role-item.citizen.active i { color: #fcd34d; }
+        .role-item.expert.active i { color: #fbbf24; }
+
+        /* ===== دکمه ورود/خروج ===== */
+        .expert-login-btn {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.25);
+            color: #fff;
+            padding: 8px 22px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 1.05rem;
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(4px);
+            white-space: nowrap;
+        }
+        .expert-login-btn:hover {
+            background: rgba(255,255,255,0.25);
+            transform: scale(1.02);
+        }
+        .expert-login-btn.logged-in {
+            background: #f0c8b8;
+            color: #b71c1c;
+            border-color: #f0c8b8;
+        }
+        .expert-login-btn.logged-in:hover {
+            background: #f5d6c8;
+        }
+
+        /* ===== مودال لاگین ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.45);
+            backdrop-filter: blur(6px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-overlay.show {
+            display: flex;
+        }
+        .login-modal {
+            background: #fefcf8;
+            padding: 40px 36px;
+            border-radius: 32px;
+            max-width: 440px;
+            width: 92%;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            animation: modalFade 0.25s ease;
+        }
+        @keyframes modalFade {
+            from { opacity: 0; transform: scale(0.95) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .login-modal h2 {
+            font-size: 1.8rem;
+            color: #3e3a39;
+            margin-bottom: 6px;
+        }
+        .login-modal h2 i {
+            color: #b71c1c;
+            margin-left: 10px;
+        }
+        .login-modal .sub {
+            color: #7a6f6a;
+            font-size: 1rem;
+            margin-bottom: 24px;
+        }
+        .login-modal input {
+            width: 100%;
+            padding: 14px 18px;
+            margin-bottom: 16px;
+            border: 2px solid #e0d6cc;
+            border-radius: 16px;
+            font-family: inherit;
+            font-size: 1.1rem;
+            background: #f8f5f0;
+            transition: border 0.2s, background 0.2s;
+            color: #3e3a39;
+            text-align: center;
+        }
+        .login-modal input:focus {
+            outline: none;
+            border-color: #b71c1c;
+            background: #fff;
+        }
+        .login-modal .btn-group {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            margin-top: 8px;
+        }
+        .login-modal button {
+            padding: 12px 34px;
+            border: none;
+            border-radius: 40px;
+            font-family: inherit;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .login-modal .btn-login {
+            background: #b71c1c;
+            color: #fff;
+        }
+        .login-modal .btn-login:hover {
+            background: #8f1515;
+            transform: scale(1.02);
+        }
+        .login-modal .btn-cancel {
+            background: #e8e0da;
+            color: #3e3a39;
+        }
+        .login-modal .btn-cancel:hover {
+            background: #d6ccc4;
+        }
+        .login-error {
+            color: #b71c1c;
+            font-size: 0.95rem;
+            margin-top: 14px;
+            display: none;
+        }
+
+        /* ===== پیام‌ها ===== */
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 28px 32px;
+            background: #f8f5f0;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-messages::-webkit-scrollbar-track {
+            background: #e8e0da;
+            border-radius: 10px;
+        }
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #d6ccc4;
+            border-radius: 10px;
+        }
+
+        .message {
+            display: flex;
+            gap: 16px;
+            animation: fadeInUp 0.3s ease;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 1.6rem;
+            background: #d6ccc4;
+            color: #3e3a39;
+        }
+        .user .avatar {
+            background: #b71c1c;
+            color: #fff;
+        }
+        .assistant .avatar {
+            background: #5d4e46;
+            color: #fff;
+        }
+
+        .message-content {
+            max-width: 75%;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .user .message-content {
+            align-items: flex-end;
+        }
+
+        .message-bubble {
+            padding: 16px 24px;
+            border-radius: 24px;
+            font-size: 1.15rem;
+            line-height: 1.7;
+            word-wrap: break-word;
+            white-space: pre-wrap;
+        }
+        .user .message-bubble {
+            background: #b71c1c;
+            color: #fff;
+            border-bottom-right-radius: 6px;
+        }
+        .assistant .message-bubble {
+            background: #ffffff;
+            color: #3e3a39;
+            border: 1px solid #e0d6cc;
+            border-bottom-left-radius: 6px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .message-time {
+            font-size: 0.85rem;
+            color: #9a8e86;
+            padding: 0 6px;
+        }
+        .user .message-time {
+            text-align: left;
+        }
+        .assistant .message-time {
+            text-align: right;
+        }
+
+        /* ===== متادیتا با درصد اطمینان رنگی ===== */
+        .response-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 8px;
+            font-size: 0.9rem;
+            color: #7a6f6a;
+        }
+        .confidence-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #f0ece6;
+            padding: 2px 16px 2px 12px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #3e3a39;
+        }
+        .confidence-badge i {
+            font-size: 1.1rem;
+        }
+        .confidence-badge.high i { color: #2e7d32; }   /* سبز تیره */
+        .confidence-badge.medium i { color: #e65100; } /* نارنجی */
+        .confidence-badge.low i { color: #b71c1c; }    /* قرمز */
+        .confidence-badge.high { background: #e8f5e9; border: 1px solid #a5d6a7; }
+        .confidence-badge.medium { background: #fff3e0; border: 1px solid #ffcc80; }
+        .confidence-badge.low { background: #ffebee; border: 1px solid #ef9a9a; }
+
+        .citation-tag {
+            background: #e8e0da;
+            padding: 2px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: #5d4e46;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* جداول */
+        .message-bubble table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 16px 0;
+            font-size: 1rem;
+            text-align: center;
+            background: #fff;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        .message-bubble th {
+            background: #b71c1c;
+            color: #fff;
+            padding: 10px 14px;
+            font-weight: 600;
+        }
+        .message-bubble td {
+            padding: 10px 14px;
+            border: 1px solid #e0d6cc;
+        }
+        .message-bubble tr:nth-child(even) {
+            background: #f8f5f0;
+        }
+
+        /* ===== ورودی ===== */
+        .input-area {
+            background: #fefcf8;
+            border-top: 1px solid #e0d6cc;
+            padding: 18px 28px 22px;
+            display: flex;
+            gap: 16px;
+            align-items: flex-end;
+        }
+        .input-wrapper {
+            flex: 1;
+        }
+        textarea {
+            width: 100%;
+            border: 2px solid #e0d6cc;
+            border-radius: 30px;
+            padding: 16px 24px;
+            font-size: 1.1rem;
+            resize: none;
+            font-family: inherit;
+            transition: border 0.2s, background 0.2s;
+            background: #f8f5f0;
+            color: #3e3a39;
+            line-height: 1.5;
+            min-height: 56px;
+            max-height: 140px;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: #b71c1c;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(183, 28, 28, 0.08);
+        }
+
+        button {
+            background: #b71c1c;
+            border: none;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+            box-shadow: 0 4px 16px rgba(183, 28, 28, 0.25);
+        }
+        button:hover {
+            background: #8f1515;
+            transform: scale(1.04);
+        }
+        button:disabled {
+            background: #d6ccc4;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* استایل دکمه میکروفون */
+        #micBtn {
+            background: #5d4e46;
+            box-shadow: none;
+            font-size: 1.3rem;
+        }
+        #micBtn:hover {
+            background: #4a3e37;
+        }
+        #micBtn.recording {
+            background: #b71c1c;
+            animation: pulseMic 1s infinite;
+        }
+        #micBtn.recording:hover {
+            background: #8f1515;
+        }
+        @keyframes pulseMic {
+            0% { box-shadow: 0 0 0 0 rgba(183, 28, 28, 0.7); }
+            50% { box-shadow: 0 0 0 10px rgba(183, 28, 28, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(183, 28, 28, 0); }
+        }
+
+        .clear-btn {
+            background: transparent;
+            color: #b8aaa0;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            box-shadow: none;
+            flex-shrink: 0;
+        }
+        .clear-btn:hover {
+            background: #f0ece6;
+            color: #b71c1c;
+            transform: none;
+        }
+
+        .loading {
+            display: flex;
+            justify-content: center;
+            padding: 12px;
+            gap: 10px;
+        }
+        .dot {
+            width: 12px;
+            height: 12px;
+            background: #b71c1c;
+            border-radius: 50%;
+            animation: pulse 1.4s infinite ease-in-out;
+        }
+        .dot:nth-child(1) { animation-delay: -0.32s; }
+        .dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes pulse {
+            0%, 80%, 100% { transform: scale(0.4); opacity: 0.3; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 0.95rem;
+            color: #7a6f6a;
+            padding: 12px;
+            background: #f0ece6;
+            border-top: 1px solid #e0d6cc;
+        }
+
+        /* ===== ریسپانسیو ===== */
+        @media (max-width: 700px) {
+            body { padding: 12px; font-size: 16px; }
+            .chat-container { height: 96vh; border-radius: 20px; }
+            .chat-header { padding: 14px 18px; flex-direction: column; align-items: stretch; gap: 12px; }
+            .header-left h1 { font-size: 1.5rem; }
+            .header-left p { font-size: 0.95rem; }
+            .header-right { flex-wrap: wrap; justify-content: flex-start; }
+            .role-indicators { gap: 8px; flex-wrap: wrap; }
+            .role-item { font-size: 0.9rem; padding: 4px 14px; }
+            .expert-login-btn { font-size: 0.9rem; padding: 6px 14px; }
+            .chat-messages { padding: 16px; }
+            .message-content { max-width: 90%; }
+            .message-bubble { font-size: 1.05rem; padding: 14px 18px; }
+            .input-area { padding: 12px 16px 16px; gap: 10px; }
+            textarea { font-size: 1rem; padding: 12px 18px; min-height: 48px; }
+            button { width: 48px; height: 48px; font-size: 1.2rem; }
+            .login-modal { padding: 28px 20px; }
+            .login-modal h2 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="chat-container">
+
+    <!-- ===== هدر ===== -->
+    <div class="chat-header">
+        <div class="header-left">
+            <i class="fas fa-fire-extinguisher"></i>
+            <div>
+                <h1>مشاور هوشمند آتش‌نشانی</h1>
+                <p>کاشان · پاسخ‌های دقیق بر اساس استانداردها</p>
+            </div>
+        </div>
+        <div class="header-right">
+            <!-- دو نشانگر نقش با فاصله و رنگ متفاوت -->
+            <div class="role-indicators">
+                <span class="role-item citizen active" id="citizenIndicator">
+                    <i class="fas fa-user-friends"></i> شهروند
+                </span>
+                <span class="role-item expert inactive" id="expertIndicator">
+                    <i class="fas fa-user-tie"></i> کارشناس
+                </span>
+            </div>
+            <button class="expert-login-btn" id="expertLoginBtn">
+                <i class="fas fa-sign-in-alt"></i> ورود کارشناس
+            </button>
+        </div>
+    </div>
+
+    <!-- ===== مودال لاگین ===== -->
+    <div class="modal-overlay" id="loginModal">
+        <div class="login-modal">
+            <h2><i class="fas fa-user-lock"></i> ورود کارشناس</h2>
+            <p class="sub">برای دسترسی به پاسخ‌های تخصصی، مشخصات خود را وارد کنید</p>
+            <input type="text" id="expertUsername" placeholder="نام کاربری" dir="ltr">
+            <input type="password" id="expertPassword" placeholder="رمز عبور" dir="ltr">
+            <div class="login-error" id="loginError">نام کاربری یا رمز عبور اشتباه است</div>
+            <div class="btn-group">
+                <button class="btn-login" id="loginConfirmBtn">ورود</button>
+                <button class="btn-cancel" id="loginCancelBtn">انصراف</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== پیام‌ها ===== -->
+    <div class="chat-messages" id="chatMessages">
+        <div class="message assistant">
+            <div class="avatar"><i class="fas fa-robot"></i></div>
+            <div class="message-content">
+                <div class="message-bubble">
+                    سلام! من مشاور هوشمند آتش‌نشانی کاشان هستم.<br>
+                    لطفاً سوال خود را در مورد ایمنی، اطفای حریق، استانداردها یا تجهیزات بپرسید.
+                </div>
+                <div class="message-time">همین الآن</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== بارگذاری ===== -->
+    <div id="loadingIndicator" class="loading" style="display: none;">
+        <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    </div>
+
+    <!-- ===== ورودی ===== -->
+    <div class="input-area">
+        <div class="input-wrapper">
+            <textarea id="questionInput" rows="1" placeholder="سوال خود را بنویسید..."></textarea>
+        </div>
+        <!-- دکمه میکروفون (تبدیل گفتار به متن) -->
+        <button id="micBtn" title="ضبط صدا (تبدیل گفتار به متن)"><i class="fas fa-microphone"></i></button>
+        <button id="sendBtn"><i class="fas fa-paper-plane"></i></button>
+        <button id="clearHistoryBtn" class="clear-btn" title="پاک کردن تاریخچه"><i class="fas fa-trash-alt"></i></button>
+    </div>
+
+    <!-- ===== فوتر ===== -->
+    <div class="footer">
+        پاسخ‌ها بر اساس اسناد رسمی سازمان آتش‌نشانی تهیه شده است.
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    //  مدیریت نقش و لاگین کارشناس
+    // ============================================================
+    let currentRole = 'citizen';
+    let isExpertLoggedIn = false;
+
+    const EXPERT_CREDENTIALS = {
+        username: 'admin',
+        password: 'admin123'
+    };
+
+    const citizenIndicator = document.getElementById('citizenIndicator');
+    const expertIndicator = document.getElementById('expertIndicator');
+    const expertLoginBtn = document.getElementById('expertLoginBtn');
+    const loginModal = document.getElementById('loginModal');
+    const loginError = document.getElementById('loginError');
+    const expertUsername = document.getElementById('expertUsername');
+    const expertPassword = document.getElementById('expertPassword');
+    const loginConfirmBtn = document.getElementById('loginConfirmBtn');
+    const loginCancelBtn = document.getElementById('loginCancelBtn');
+
+    function updateRoleUI() {
+        if (currentRole === 'citizen') {
+            citizenIndicator.className = 'role-item citizen active';
+            expertIndicator.className = 'role-item expert inactive';
+            expertLoginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> ورود کارشناس';
+            expertLoginBtn.classList.remove('logged-in');
+        } else {
+            citizenIndicator.className = 'role-item citizen inactive';
+            expertIndicator.className = 'role-item expert active';
+            expertLoginBtn.innerHTML = '<i class="fas fa-sign-out-alt"></i> خروج از کارشناسی';
+            expertLoginBtn.classList.add('logged-in');
+        }
+    }
+
+    function showLoginModal() {
+        loginModal.classList.add('show');
+        loginError.style.display = 'none';
+        expertUsername.value = '';
+        expertPassword.value = '';
+        setTimeout(() => expertUsername.focus(), 100);
+    }
+
+    function hideLoginModal() {
+        loginModal.classList.remove('show');
+    }
+
+    function attemptExpertLogin() {
+        const user = expertUsername.value.trim();
+        const pass = expertPassword.value.trim();
+        if (user === EXPERT_CREDENTIALS.username && pass === EXPERT_CREDENTIALS.password) {
+            currentRole = 'expert';
+            isExpertLoggedIn = true;
+            updateRoleUI();
+            hideLoginModal();
+            addMessageToUI('assistant', '✅ شما وارد حالت کارشناسی شدید. پاسخ‌ها با جزئیات فنی و استناد به استانداردها ارائه می‌شوند.', null, [], true);
+        } else {
+            loginError.style.display = 'block';
+        }
+    }
+
+    function logoutExpert() {
+        currentRole = 'citizen';
+        isExpertLoggedIn = false;
+        updateRoleUI();
+        addMessageToUI('assistant', 'شما به حالت شهروندی بازگشتید. برای مشاهده‌ی پاسخ‌های تخصصی، دوباره وارد شوید.', null, [], true);
+    }
+
+    // رویدادهای لاگین
+    expertLoginBtn.addEventListener('click', function() {
+        if (isExpertLoggedIn) {
+            logoutExpert();
+        } else {
+            showLoginModal();
+        }
+    });
+
+    loginConfirmBtn.addEventListener('click', attemptExpertLogin);
+    loginCancelBtn.addEventListener('click', hideLoginModal);
+    expertPassword.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') attemptExpertLogin();
+    });
+    expertUsername.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') expertPassword.focus();
+    });
+    loginModal.addEventListener('click', function(e) {
+        if (e.target === this) hideLoginModal();
+    });
+
+    // ============================================================
+    //  توابع چت
+    // ============================================================
+    let sessionId = localStorage.getItem('chat_session_id');
+    if (!sessionId) {
+        sessionId = crypto.randomUUID ? crypto.randomUUID() : 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        localStorage.setItem('chat_session_id', sessionId);
+    }
+
+    function getCurrentTime() {
+        const now = new Date();
+        return now.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function getConfidenceLevel(conf) {
+        if (conf >= 70) return 'high';
+        if (conf >= 40) return 'medium';
+        return 'low';
+    }
+
+    function addMessageToUI(role, content, confidence = null, citations = [], save = true) {
+        const chatMessages = document.getElementById('chatMessages');
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${role === 'user' ? 'user' : 'assistant'}`;
+
+        const avatarIcon = role === 'user' ? 'fa-user' : 'fa-robot';
+        const avatarBg = role === 'user' ? '#b71c1c' : '#5d4e46';
+
+        let displayContent = content;
+        if (role === 'assistant' && content) {
+            try {
+                if (typeof marked !== 'undefined') {
+                    displayContent = marked.parse(content);
+                }
+            } catch(e) { /* ignore */ }
+        }
+
+        let metaHtml = '';
+        if (role === 'assistant' && confidence !== null) {
+            const level = getConfidenceLevel(confidence);
+            metaHtml += `<span class="confidence-badge ${level}"><i class="fas fa-check-circle"></i> ${confidence}%</span>`;
+        }
+        if (role === 'assistant' && citations && citations.length > 0) {
+            citations.slice(0, 3).forEach(src => {
+                metaHtml += `<span class="citation-tag"><i class="fas fa-book"></i> ${src}</span>`;
+            });
+        }
+
+        messageDiv.innerHTML = `
+            <div class="avatar" style="background:${avatarBg};color:#fff;"><i class="fas ${avatarIcon}"></i></div>
+            <div class="message-content">
+                <div class="message-bubble">${displayContent}</div>
+                <div class="message-time">${getCurrentTime()}</div>
+                ${metaHtml ? `<div class="response-meta">${metaHtml}</div>` : ''}
+            </div>
+        `;
+        chatMessages.appendChild(messageDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+        if (save) saveMessages();
+    }
+
+    function saveMessages() {
+        const messages = [];
+        document.querySelectorAll('.message').forEach(el => {
+            const role = el.classList.contains('user') ? 'user' : 'assistant';
+            const bubble = el.querySelector('.message-bubble');
+            if (bubble) {
+                messages.push({ role, content: bubble.innerText });
+            }
+        });
+        localStorage.setItem('chat_messages_' + sessionId, JSON.stringify(messages));
+    }
+
+    function loadMessages() {
+        const saved = localStorage.getItem('chat_messages_' + sessionId);
+        if (saved) {
+            try {
+                const messages = JSON.parse(saved);
+                const chatMessages = document.getElementById('chatMessages');
+                chatMessages.innerHTML = '';
+                messages.forEach(msg => {
+                    addMessageToUI(msg.role, msg.content, null, [], false);
+                });
+                if (messages.length === 0) {
+                    addMessageToUI('assistant', 'سلام! من مشاور هوشمند آتش‌نشانی کاشان هستم.\nلطفاً سوال خود را در مورد ایمنی، اطفای حریق، استانداردها یا تجهیزات بپرسید.', null, [], false);
+                }
+            } catch(e) { console.error(e); }
+        }
+    }
+
+    function clearHistory() {
+        if (confirm('آیا از پاک کردن تاریخچه گفتگو اطمینان دارید؟')) {
+            localStorage.removeItem('chat_messages_' + sessionId);
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.innerHTML = '';
+            addMessageToUI('assistant', 'تاریخچه پاک شد. حالا می‌توانید سوال جدید بپرسید.', null, [], false);
+        }
+    }
+
+    async function sendQuestion() {
+        const question = document.getElementById('questionInput').value.trim();
+        if (!question) return;
+
+        addMessageToUI('user', question);
+        document.getElementById('questionInput').value = '';
+
+        const sendBtn = document.getElementById('sendBtn');
+        const loadingDiv = document.getElementById('loadingIndicator');
+        sendBtn.disabled = true;
+        loadingDiv.style.display = 'flex';
+
+        try {
+            const response = await fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ question, role: currentRole, session_id: sessionId })
+            });
+            const data = await response.json();
+
+            if (data.success) {
+                addMessageToUI('assistant', data.answer, data.confidence, data.citations || []);
+            } else {
+                addMessageToUI('assistant', 'خطا در پردازش: ' + (data.error || 'مشکل نامشخص'), null, []);
+            }
+        } catch (error) {
+            addMessageToUI('assistant', 'خطا در ارتباط با سرور. لطفاً دوباره تلاش کنید.', null, []);
+            console.error(error);
+        } finally {
+            sendBtn.disabled = false;
+            loadingDiv.style.display = 'none';
+            document.getElementById('questionInput').focus();
+        }
+    }
+
+    // رویدادهای چت
+    document.getElementById('sendBtn').onclick = sendQuestion;
+    document.getElementById('clearHistoryBtn').onclick = clearHistory;
+    document.getElementById('questionInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendQuestion();
+        }
+    });
+
+    // ============================================================
+    //  ضبط صدا با Web Speech API (بهبود یافته با نمایش خطاها)
+    // ============================================================
+    const micBtn = document.getElementById('micBtn');
+    const questionInput = document.getElementById('questionInput');
+    let isRecording = false;
+    let recognition;
+
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognition = new SpeechRecognition();
+        recognition.lang = 'fa-IR'; // زبان فارسی
+        recognition.continuous = false;
+        recognition.interimResults = true; // نمایش متن به صورت زنده و لحظه‌ای
+
+        recognition.onstart = function() {
+            isRecording = true;
+            micBtn.classList.add('recording');
+            micBtn.innerHTML = '<i class="fas fa-stop"></i>';
+            questionInput.placeholder = 'در حال گوش دادن... صحبت کنید';
+        };
+
+        recognition.onresult = function(event) {
+            let interimTranscript = '';
+            let finalTranscript = '';
+            
+            for (let i = event.resultIndex; i < event.results.length; ++i) {
+                if (event.results[i].isFinal) {
+                    finalTranscript += event.results[i][0].transcript;
+                } else {
+                    interimTranscript += event.results[i][0].transcript;
+                }
+            }
+            
+            // نمایش زنده در کادر
+            questionInput.value = finalTranscript + interimTranscript;
+            questionInput.focus();
+        };
+
+        recognition.onerror = function(event) {
+            console.error("Speech recognition error:", event.error);
+            let msg = "خطای ناشناخته در تشخیص صدا";
+            if (event.error === 'not-allowed') msg = "دسترسی به میکروفون رد شده است. لطفاً روی آیکون قفل کنار آدرس کلیک کنید و اجازه دسترسی بدهید.";
+            else if (event.error === 'network') msg = "اتصال اینترنت برقرار نیست. برای تبدیل صدا به متن، اینترنت باید متصل باشد.";
+            else if (event.error === 'no-speech') msg = "صدایی شناسایی نشد. لطفاً دوباره امتحان کنید.";
+            
+            alert(msg);
+            micBtn.classList.remove('recording');
+            micBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+            questionInput.placeholder = "سوال خود را بنویسید...";
+            isRecording = false;
+        };
+
+        recognition.onend = function() {
+            isRecording = false;
+            micBtn.classList.remove('recording');
+            micBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+            questionInput.placeholder = "سوال خود را بنویسید...";
+        };
+
+        micBtn.addEventListener('click', () => {
+            if (isRecording) {
+                recognition.stop();
+            } else {
+                try {
+                    recognition.start();
+                } catch (e) {
+                    console.error(e);
+                }
+            }
+        });
+    } else {
+        // اگر مرورگر پشتیبانی نمی‌کند، دکمه مخفی شود
+        micBtn.style.display = 'none';
+        console.log("Speech Recognition not supported in this browser. Use Chrome or Edge.");
+        alert("مرورگر شما از تبدیل گفتار به متن پشتیبانی نمی‌کند. لطفاً از گوگل کروم استفاده کنید.");
+    }
+
+    // بارگذاری اولیه
+    loadMessages();
+    document.getElementById('questionInput').focus();
+    updateRoleUI();
+</script>
+</body>
+</html>

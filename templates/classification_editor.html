@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>ویرایش دسته‌بندی سند</title>
+    <style>
+        body { font-family: Tahoma, sans-serif; margin: 20px; background: #f0f2f5; }
+        .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 10px; }
+        label { display: block; margin-top: 10px; font-weight: bold; }
+        select, input { width: 100%; padding: 8px; margin-top: 5px; border-radius: 5px; border: 1px solid #ccc; }
+        button { margin-top: 20px; background: #007bff; color: white; border: none; padding: 10px; width: 100%; border-radius: 5px; cursor: pointer; }
+        .message { margin-top: 20px; padding: 10px; border-radius: 5px; display: none; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>ویرایش دسته‌بندی سند</h2>
+    <label>نام فایل:</label>
+    <input type="text" id="filename" placeholder="مثال: manual.pdf">
+
+    <label>دامنه (Domain):</label>
+    <select id="domain">
+        <option value="public">عمومی</option>
+        <option value="basic_training">آموزشی پایه</option>
+        <option value="operational">عملیاتی</option>
+        <option value="standards">استاندارد و مقررات</option>
+        <option value="research">پژوهشی</option>
+        <option value="restricted">محرمانه</option>
+        <option value="administrative">اداری</option>
+    </select>
+
+    <label>زیرشاخه (Subcategory):</label>
+    <input type="text" id="subcategory" placeholder="مثال: safety_education">
+
+    <label>سطح دسترسی (Audience Access):</label>
+    <select id="audience_access">
+        <option value="citizen">شهروند</option>
+        <option value="expert">متخصص</option>
+        <option value="both">هر دو</option>
+        <option value="restricted">محدود</option>
+    </select>
+
+    <label>حساسیت (Sensitivity):</label>
+    <select id="sensitivity">
+        <option value="low">کم</option>
+        <option value="medium">متوسط</option>
+        <option value="high">بالا</option>
+    </select>
+
+    <label>سبک پاسخ (Response Style):</label>
+    <select id="response_style">
+        <option value="simple">ساده</option>
+        <option value="technical">فنی</option>
+    </select>
+
+    <label>اولویت (Priority - اختیاری):</label>
+    <select id="priority">
+        <option value="normal">عادی</option>
+        <option value="important">مهم</option>
+        <option value="critical">بحرانی</option>
+    </select>
+
+    <button onclick="loadClassification()">بارگذاری اطلاعات فعلی</button>
+    <button onclick="updateClassification()" style="background: #28a745;">ذخیره تغییرات</button>
+
+    <div id="message" class="message"></div>
+</div>
+
+<script>
+    async function loadClassification() {
+        const filename = document.getElementById('filename').value.trim();
+        if (!filename) {
+            showMessage('لطفاً نام فایل را وارد کنید', 'error');
+            return;
+        }
+        try {
+            const response = await fetch(`/api/classification/${encodeURIComponent(filename)}`);
+            const data = await response.json();
+            if (data.success) {
+                const meta = data.metadata;
+                document.getElementById('domain').value = meta.domain;
+                document.getElementById('subcategory').value = meta.subcategory;
+                document.getElementById('audience_access').value = meta.audience_access;
+                document.getElementById('sensitivity').value = meta.sensitivity;
+                document.getElementById('response_style').value = meta.response_style;
+                document.getElementById('priority').value = meta.priority;
+                if (!window.processFolder) window.processFolder = meta.process_folder;
+                showMessage('اطلاعات بارگذاری شد', 'success');
+            } else {
+                showMessage(data.error || 'خطا در بارگذاری', 'error');
+            }
+        } catch (err) {
+            showMessage('خطای شبکه: ' + err.message, 'error');
+        }
+    }
+
+    async function updateClassification() {
+        const filename = document.getElementById('filename').value.trim();
+        if (!filename) {
+            showMessage('نام فایل الزامی است', 'error');
+            return;
+        }
+        const payload = {
+            filename: filename,
+            process_folder: window.processFolder || '',
+            domain: document.getElementById('domain').value,
+            subcategory: document.getElementById('subcategory').value,
+            audience_access: document.getElementById('audience_access').value,
+            sensitivity: document.getElementById('sensitivity').value,
+            response_style: document.getElementById('response_style').value,
+            priority: document.getElementById('priority').value
+        };
+        try {
+            const response = await fetch('/api/classification/update', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await response.json();
+            if (data.success) {
+                showMessage('تغییرات با موفقیت ذخیره شد', 'success');
+            } else {
+                showMessage(data.error || 'خطا در ذخیره', 'error');
+            }
+        } catch (err) {
+            showMessage('خطای شبکه: ' + err.message, 'error');
+        }
+    }
+
+    function showMessage(msg, type) {
+        const msgDiv = document.getElementById('message');
+        msgDiv.textContent = msg;
+        msgDiv.className = `message ${type === 'success' ? 'success' : 'error'}`;
+        msgDiv.style.display = 'block';
+        setTimeout(() => { msgDiv.style.display = 'none'; }, 4000);
+    }
+</script>
+</body>
+</html>

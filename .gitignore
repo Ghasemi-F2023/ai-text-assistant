@@ -1,0 +1,78 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Data
+data/embeddings/*
+data/processed/*
+!data/processed/.gitkeep
+!data/embeddings/.gitkeep
+
+# Models
+src/models/
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+# Large model weights
+bge-m3-model/
+*.pt
+*.bin
+*.onnx
+*.safetensors
+*.model
+
+# Local vector databases and uploads
+qdrant_db/
+qdrant_test/
+uploads/
+processed/
+
+# Local database files
+*.db
+*.sqlite
+*.sqlite3
+# Local LLM models (GGUF/GGML)
+models/
+*.gguf
+*.ggml
+
+# Temporary Office lock files
+~$*

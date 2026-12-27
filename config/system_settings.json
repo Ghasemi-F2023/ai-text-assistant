@@ -1,0 +1,27 @@
+{
+  "version": "2.1.0",
+  "last_updated": "2026-02-11T09:54:27.152010",
+  "settings": {
+    "max_file_size_mb": 100,
+    "allowed_extensions": [
+      ".pdf",
+      ".docx",
+      ".doc",
+      ".txt",
+      ".json",
+      ".xlsx",
+      ".csv",
+      ".pptx"
+    ],
+    "auto_cleanup_days": 30,
+    "backup_interval_hours": 24,
+    "max_concurrent_processes": 4,
+    "chunking_strategy": "adaptive",
+    "language_support": [
+      "fa",
+      "en"
+    ],
+    "notification_enabled": true,
+    "logging_level": "INFO"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "preprocessor_config": {
+    "document_type": "قانون",
+    "normalization_level": "advanced",
+    "extract_tables": true,
+    "preserve_structure": true,
+    "support_english_terms": true,
+    "preserve_technical_terms": true,
+    "language_detection": "auto"
+  },
+  "classifier_config": {
+    "operational_keywords": ["دستورالعمل", "روش اجرا", "مرحله", "اقدام فوری", "آتش", "حریق"],
+    "reference_keywords": ["جدول", "مقادیر", "شماره", "کد", "استاندارد", "مشخصات"],
+    "administrative_keywords": ["بخشنامه", "دستور", "ابلاغ", "فرم", "گزارش", "صورتجلسه"],
+    "critical_keywords": ["اضطراری", "فوری", "خطر", "هشدار", "آتش", "انفجار", "سمی"]
+  },
+  "chunker_config": {
+    "chunk_size_tokens": 400,
+    "chunk_overlap_tokens": 80,
+    "min_chunk_size": 100,
+    "max_chunk_size": 800,
+    "strategy": "hybrid",
+    "preserve_headers": true,
+    "preserve_tables": true,
+    "max_table_rows_per_chunk": 10,
+    "table_chunk_type": "mixed"
+  },
+  "fire_safety_settings": {
+    "emergency_numbers": ["125", "115", "110"],
+    "hazardous_materials": ["استون", "بنزین", "گاز", "اسید", "قلیا", "رادیواکتیو"],
+    "safety_equipment": ["کپسول", "ماسک", "کفش ایمنی", "دستکش", "عینک"],
+    "evacuation_terms": ["تخلیه", "خروج", "مسیر", "نقطه تجمع"]
+  }
+}
